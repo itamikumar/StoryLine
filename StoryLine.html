@@ -299,14 +299,32 @@ button:disabled{opacity:.4;pointer-events:none}
 }
 #panel .dow:empty{display:none}#panel input[type=color]::-webkit-color-swatch-wrapper{padding:0}#panel input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}
 .gal .thumbs{margin-bottom:10px}.th.gt{width:92px;height:92px}.gal>button{margin-bottom:14px}#pane-ideas .gal{margin-top:12px}.sh+.gal{margin-top:0}
+
+/* ===== Supabase account gate ===== */
+body.auth-locked> :not(#auth-screen){display:none!important}
+#auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text)}
+#auth-screen[hidden]{display:none!important}
+.auth-card{width:min(100%,430px);padding:30px;background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow-lg)}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:25px;margin-bottom:22px}
+.auth-brand i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#5ac8fa,#007aff 55%,#5856d6);color:white;font-style:normal}
+.auth-card h1{text-align:center;font-size:26px;margin:0 0 6px}.auth-hint{text-align:center;color:var(--muted);margin:0 0 22px;font-size:14px}
+.auth-field{display:block;margin:13px 0}.auth-field span{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+.auth-field input{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;outline:none}
+.auth-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#auth-submit{width:100%;margin-top:12px;padding:13px}.auth-links{display:flex;justify-content:space-between;gap:12px;margin-top:17px;flex-wrap:wrap}
+.auth-links button{padding:4px 0;background:none;color:var(--accent);font-size:13px}.auth-message{min-height:20px;margin:12px 0 0;color:var(--muted);font-size:13px;text-align:center;overflow-wrap:anywhere}.auth-message.error{color:#ff453a}.auth-message.ok{color:#30a46c}
+#account-email{font-size:12px;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){#account-email{display:none}.auth-card{padding:24px}}
+
 </style>
 </head>
-<body>
+<body class="auth-locked">
 <nav>
   <div class="brand"><svg class="lg" viewBox="0 0 512 512" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AC8FA"/><stop offset=".55" stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#lgb)"/><line x1="92" y1="256" x2="420" y2="256" stroke="#fff" stroke-width="18" stroke-linecap="round" opacity=".92"/><circle cx="132" cy="256" r="24" fill="#fff"/><circle cx="256" cy="256" r="46" fill="#fff"/><circle cx="256" cy="256" r="18" fill="#007AFF"/><circle cx="380" cy="256" r="24" fill="#fff"/></svg>Storyline</div>
   <div class="sp"></div>
   <button id="savebtn" class="primary" title="Ctrl+S">⬇ Save file</button>
   <div class="menu"><button id="lfb">💾 Data file ▾</button><div class="pop wide" id="lfpop"></div></div>
+  <span id="account-email" aria-live="polite"></span><button id="signout" type="button" hidden>Log out</button>
   <span class="cl" id="cloud" title="Click to sync now">☁ Connecting…</span>
   <button id="notesb">📖 Notes</button>
   <div class="menu"><button id="projb">📚 Projects ▾</button><div class="pop wide" id="projpop"></div></div>
@@ -327,6 +345,18 @@ button:disabled{opacity:.4;pointer-events:none}
   </div>
   <input type="file" id="file" accept=".json" hidden><input type="file" id="datafile" accept=".json" hidden>
 </nav>
+<div id="auth-screen">
+  <form class="auth-card" id="auth-form">
+    <div class="auth-brand"><i>✦</i> Storyline</div>
+    <h1 id="auth-title">Welcome back</h1>
+    <p class="auth-hint" id="auth-hint">Sign in to access your private stories.</p>
+    <label class="auth-field"><span>Email address</span><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+    <label class="auth-field" id="auth-password-wrap"><span>Password</span><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+    <button class="primary" id="auth-submit" type="submit">Log in</button>
+    <div class="auth-links"><button type="button" id="auth-toggle">Create an account</button><button type="button" id="auth-forgot">Forgot password?</button></div>
+    <p class="auth-message" id="auth-message" role="status" aria-live="polite">Connect your Supabase project to get started.</p>
+  </form>
+</div>
 <div class="warn" id="warn" hidden>⚠ This viewer doesn’t let web pages remember data, so your stories would be lost when you close it. After each writing session open <b>💾 Data file</b> and choose “Download StoryLine.html with my stories inside”, or open this file in Chrome, Edge or Firefox.</div>
 <div class="hero">
   <input id="title" value="Untitled Story" aria-label="Story title">
@@ -362,6 +392,7 @@ button:disabled{opacity:.4;pointer-events:none}
 <div class="shade" id="arcsheet" hidden><div class="sbox"><h3 id="as-h">Story arc</h3><label>Arc name</label><input id="as-name" placeholder="e.g. Egghead Arc" autocomplete="off"><label>Colour</label><div class="sw" id="as-sw"></div><div class="row"><button type="button" id="as-l">← Move earlier</button><button type="button" id="as-r">Move later →</button></div><div class="row"><button type="button" class="danger" id="as-ungroup">Ungroup</button><button type="button" class="primary" id="as-done">Done</button></div></div></div>
 <input type="file" id="galfile" accept="image/*" multiple hidden>
 <div class="toast" id="toast"></div>
+<script src="./supabase-config.js"></script>
 <script id="embedded" type="application/json">null</script>
 <script>
 var KEY="storyline-v2",OLD="story-timeline-v1",K3="storyline-v3";
@@ -371,10 +402,7 @@ function newProj(t){return{id:uid(),title:t||"Untitled Story",sub:"",events:[]}}
 function useProj(id){S=DB.projects.filter(function(p){return p.id===id})[0]||DB.projects[0];DB.current=S.id;sel=-1}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function load(){try{var r3=localStorage.getItem(K3);if(r3){var x=JSON.parse(r3);if(x&&Array.isArray(x.projects)&&x.projects.length)DB=x}}catch(e){}
- if(!DB.projects.length){var p=newProj();try{var r=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.events))p=Object.assign(p,d,{id:p.id})}}catch(e){}DB.projects=[p];DB.current=p.id}
- useProj(DB.current);
- try{var t=localStorage.getItem(KEY+"-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}}
+function load(){DB={projects:[],current:"",deleted:{}};var p=newProj();DB.projects=[p];DB.current=p.id;useProj(p.id);try{var t=localStorage.getItem(KEY+"-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}}
 var warnT=0;
 function save(){S.title=$("title").value;S.sub=$("sub").value;S.notes=$("notes").value;var s=sigOf(S);if(lastSig[S.id]!==s){lastSig[S.id]=s;S.u=Date.now();dirty[S.id]=1;sched()}persist();stats()}
 function stats(){var n=S.events.length,w=S.events.reduce(function(a,e){return a+(e.desc||"").split(/\s+/).filter(Boolean).length},0);$("stats").textContent=n+(n===1?" event":" events")+" · "+w+" words of notes"}
@@ -525,8 +553,8 @@ function selfHtml(){var c=document.documentElement.cloneNode(true);
  var w=c.querySelector("#warn");if(w)w.setAttribute("hidden","");
  c.querySelector("#embedded").textContent=JSON.stringify({db:DB}).replace(/</g,"\\u003c");
  return "<!DOCTYPE html>\n"+c.outerHTML}
-function loadEmbedded(){try{var t=$("embedded").textContent.trim();if(!t||t==="null")return;var db=JSON.parse(t).db;if(db&&Array.isArray(db.projects)&&db.projects.length&&(!hasData()||stamp(db)>stamp(DB))){DB=db;DB.deleted=DB.deleted||{};if(!DB.projects.some(function(p){return p.id===DB.current}))DB.current=DB.projects[0].id;useProj(DB.current)}}catch(e){}}
-async function initIdb(){try{var db=await idbGet("db");if(db&&db.projects&&stamp(db)>stamp(DB)){adopt(db);toast("Restored your stories")}}catch(e){}}
+function loadEmbedded(){}
+async function initIdb(){return}
 function probe(){var ls=false;try{localStorage.setItem("sl-t","1");localStorage.removeItem("sl-t");ls=true}catch(e){}
  idbSet("probe",1).then(function(){return idbGet("probe")}).then(function(v){if(!ls&&v!==1)$("warn").hidden=false})}
 $("lfb").onclick=function(e){e.stopPropagation();$("pop").classList.remove("on");$("projpop").classList.remove("on");renderLf();$("lfpop").classList.toggle("on")};
@@ -551,65 +579,55 @@ $("savebtn").onclick=saveSelf;
 document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveSelf()}});
 $("datafile").onchange=function(){var f=this.files[0];this.value="";if(!f)return;var r=new FileReader();r.onload=function(){try{var db=parseData(r.result);if(!db){toast("That isn’t a Storyline data file");return}if(hasData()&&!confirm("Replace the stories on this page with the ones in this file?"))return;adopt(db);toast("Data file loaded")}catch(e){toast("Couldn’t read that file")}};r.readAsText(f)};
 window.addEventListener("beforeunload",function(e){if(!cl.on&&!(fsOK&&fh&&fhPerm)&&fileDirty){e.preventDefault();e.returnValue=""}});
-/* ---------- cloud sync ---------- */
-var lastSig={},dirty={},pendImgDel=[],cl={on:false,p:null,i:null,busy:false,again:false,t:0};
+/* ---------- Supabase authentication + private cloud sync ---------- */
+var lastSig={},dirty={},pendImgDel=[],authUser=null,supabase=null,authMode="login";
+var BUCKET="storyline-images";
+var cl={on:false,busy:false,again:false,t:0};
+var pT=0;
+function setCloud(t){var el=$("cloud");if(el)el.textContent=t}
+function persist(){clearTimeout(pT);pT=setTimeout(persistNow,500)}
+function persistNow(){pT=0;try{if(authUser)localStorage.setItem(K3+"-"+authUser.id,JSON.stringify(DB))}catch(e){if(authUser)console.warn("Local account cache unavailable",e)}if(authUser)fileChanged()}
 function sigOf(p){return JSON.stringify([p.title,p.sub,p.notes,stripS(p.sheets),stripW(p.world),slim(p.noteImgs),(p.arcs||[]).length?p.arcs:0,p.events.map(function(e){return[e.date,e.title,e.desc,e.color,e.chars,e.arc||0,(e.images||[]).map(function(m){return m.id})]})])}
-function imgLists(p){var r=[];p.events.forEach(function(e){if(e.images)r.push(e.images)});if(p.noteImgs)r.push(p.noteImgs);if(p.world&&p.world.imgs)r.push(p.world.imgs);(p.sheets||[]).forEach(function(c){if(c.imgs)r.push(c.imgs)});return r}
+function imgLists(p){var r=[];(p.events||[]).forEach(function(e){if(e.images)r.push(e.images)});if(p.noteImgs)r.push(p.noteImgs);if(p.world&&p.world.imgs)r.push(p.world.imgs);(p.sheets||[]).forEach(function(c){if(c.imgs)r.push(c.imgs)});return r}
 function slim(l){return (l||[]).map(function(m){return{id:m.id,w:m.w,h:m.h}})}
 function stripS(sh){return (sh||[]).map(function(c){return Object.assign({},c,{imgs:slim(c.imgs)})})}
 function stripW(w){return Object.assign({f:{},art:[],sec:[]},w,{imgs:slim(w&&w.imgs)})}
-function imgIds(p){var r=[];imgLists(p).forEach(function(l){l.forEach(function(m){r.push(m.id)})});return r}
+function imgIds(p){var r=[];imgLists(p).forEach(function(l){l.forEach(function(i){r.push(i.id)})});return r}
 function refIds(){var r={};DB.projects.forEach(function(p){imgIds(p).forEach(function(i){r[i]=1})});return r}
-function initSig(){DB.deleted=DB.deleted||{};DB.projects.forEach(function(p){imgLists(p).forEach(function(l){l.forEach(function(m){if(!m.id)m.id=uid()})});lastSig[p.id]=sigOf(p);if(!p.u&&p.events.length)p.u=Date.now()})}
-function setCloud(t){$("cloud").textContent=t}
-var pT=0;function persist(){clearTimeout(pT);pT=setTimeout(persistNow,500)}
-function persistNow(){pT=0;try{localStorage.setItem(K3,JSON.stringify(DB))}catch(e){var t=Date.now();if(t-warnT>4000){warnT=t;toast("Couldn’t save in this browser (storage full or blocked) – use the Data file button")}}fileChanged()}
-function sched(){if(!cl.on)return;clearTimeout(cl.t);cl.t=setTimeout(function(){cloudSync(true)},1500)}
-async function pushImg(m){if(m.up)return;var src=m.src,w=m.w,h=m.h;if(src.length>235000){var r=await shrinkSrc(src,640,.6);src=r.src;w=r.w;h=r.h}await cl.i.doc(m.id).set({src:src,w:w,h:h});m.up=1}
-async function pushProj(p){for(var l of imgLists(p))for(var m of l)await pushImg(m);
- await cl.p.doc(p.id).set({id:p.id,title:p.title||"",sub:p.sub||"",notes:p.notes||"",sheets:stripS(p.sheets),world:stripW(p.world),noteImgs:slim(p.noteImgs),arcs:p.arcs||[],u:p.u||Date.now(),del:false,events:p.events.map(function(e){return{date:e.date||"",title:e.title||"",desc:e.desc||"",color:e.color||"#3b5bdb",chars:e.chars||"",arc:e.arc||null,images:(e.images||[]).map(function(m){return{id:m.id,w:m.w,h:m.h}})}})})}
-async function pullProj(c){var np={id:c.id,title:c.title||"",sub:c.sub||"",notes:c.notes||"",sheets:c.sheets||[],world:c.world||{f:{},art:[],sec:[]},arcs:c.arcs||[],u:c.u,events:[]};
- for(var e of (c.events||[])){var ne={date:e.date,title:e.title,desc:e.desc,color:e.color,chars:e.chars||"",arc:e.arc||null,images:[]};
-  for(var m of (e.images||[])){var r=await cl.i.doc(m.id).get();if(r.exists){var d=r.data();ne.images.push({id:m.id,w:d.w,h:d.h,src:d.src,up:1})}}
-  np.events.push(ne)}
- np.noteImgs=await hydImgs(c.noteImgs);np.world=np.world||{f:{},art:[],sec:[]};np.world.imgs=await hydImgs(np.world.imgs);for(var sc of np.sheets)sc.imgs=await hydImgs(sc.imgs);
- return np}
-async function hydImgs(l){var o=[];for(var m of (l||[])){var r=await cl.i.doc(m.id).get();if(r.exists){var d=r.data();o.push({id:m.id,w:d.w,h:d.h,src:d.src,up:1})}}return o}
-async function cloudSync(quiet){
- if(!cl.on)return;if(cl.busy){cl.again=true;return}
- cl.busy=true;setCloud("☁ Syncing…");
- try{
-  var snap=await cl.p.get(),cloud={},changed=false;snap.docs.forEach(function(x){cloud[x.id]=x.data()});
-  if(!quiet){
-   var live=Object.keys(cloud).filter(function(k){return !cloud[k].del});
-   if(live.length&&DB.projects.length===1&&!DB.projects[0].events.length&&!DB.projects[0].u){DB.projects=[];changed=true}
-   for(var id in cloud){var c=cloud[id],l=DB.projects.filter(function(p){return p.id===id})[0];
-    if(c.del){if(l&&(l.u||0)<=c.u&&!dirty[id]){DB.projects=DB.projects.filter(function(p){return p.id!==id});changed=true}continue}
-    if(DB.deleted[id]&&DB.deleted[id]>=c.u)continue;
-    if(!l||((l.u||0)<c.u&&!dirty[id])){var np=await pullProj(c);DB.projects=DB.projects.filter(function(p){return p.id!==id});DB.projects.push(np);lastSig[id]=sigOf(np);changed=true}}
-  }
-  for(var p of DB.projects.slice()){var cc=cloud[p.id];if(!p.u&&!p.events.length)continue;
-   if(!cc||dirty[p.id]||(p.u||0)>(cc.u||0)){await pushProj(p);delete dirty[p.id]}}
-  for(var did in DB.deleted){var dc=cloud[did];if(!dc||!dc.del||dc.u<DB.deleted[did])await cl.p.doc(did).set({id:did,del:true,u:DB.deleted[did]})}
-  var ref=refIds(),todo=pendImgDel;pendImgDel=[];
-  for(var iid of todo){if(!ref[iid])await cl.i.doc(iid).delete()}
-  if(changed){if(!DB.projects.length)DB.projects.push(newProj());S=DB.projects.filter(function(p){return p.id===DB.current})[0]||DB.projects[0];DB.current=S.id;sel=-1;persist();render()}else persist();
-  setCloud("☁ Saved online");
- }catch(e){var cd=e&&e.code;setCloud("☁ Sync problem – click to retry");if(cd==="quota_exceeded")toast("Online storage is full – remove some images");console.error(e)}
- finally{cl.busy=false;if(cl.again){cl.again=false;sched()}}
-}
-async function cloudInit(){
- try{
-  if(!window.claude){setCloud("☁ This device only");return}
-  var r=await Promise.race([Promise.all([claude.use("db"),claude.use("user")]),new Promise(function(res){setTimeout(function(){res(null)},10000)})]);
-  if(!r||!r[0]||!r[1]){setCloud("☁ This device only");return}
-  var u=await r[1].id();if(!u){setCloud("☁ This device only");return}
-  cl.p=r[0].collection("data/users/"+u+"/sl/projects");cl.i=r[0].collection("data/users/"+u+"/sl/images");cl.on=true;
-  await cloudSync(false);
- }catch(e){setCloud("☁ This device only")}
-}
-$("cloud").onclick=function(){if(cl.on)cloudSync(false);else toast("Online saving isn’t available in this view – open the page while signed in to claude.ai")};
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&cl.on&&!Object.keys(dirty).length)cloudSync(false)});
+function initSig(){DB.deleted=DB.deleted||{};DB.projects.forEach(function(p){imgLists(p).forEach(function(l){l.forEach(function(m){if(!m.id)m.id=uid()})});lastSig[p.id]=sigOf(p);if(!p.u&&p.events&&p.events.length)p.u=Date.now()})}
+function sched(){if(!cl.on)return;clearTimeout(cl.t);cl.t=setTimeout(function(){cloudSync(true)},1200)}
+function imagePath(id){return authUser.id+"/"+id}
+function dataUrlBlob(src){return fetch(src).then(function(r){return r.blob()})}
+function blobDataUrl(blob){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=reject;r.readAsDataURL(blob)})}
+async function pushImg(m){if(m.up||!m.src)return;var blob=await dataUrlBlob(m.src);var up=await supabase.storage.from(BUCKET).upload(imagePath(m.id),blob,{upsert:true,contentType:blob.type||"image/jpeg"});if(up.error)throw up.error;m.up=1}
+function projectPayload(p){var d=JSON.parse(JSON.stringify(p));d.events=(d.events||[]).map(function(e){e.images=slim(e.images);return e});d.noteImgs=slim(d.noteImgs);d.world=stripW(d.world);d.sheets=stripS(d.sheets);return d}
+async function pushProj(p){for(var l of imgLists(p))for(var m of l)await pushImg(m);var result=await supabase.from("storyline_projects").upsert({id:p.id,user_id:authUser.id,title:p.title||"Untitled Story",data:projectPayload(p),updated_at:new Date().toISOString()},{onConflict:"user_id,id"});if(result.error)throw result.error}
+async function hydrateList(list){var out=[];for(var m of (list||[])){try{var r=await supabase.storage.from(BUCKET).download(imagePath(m.id));if(r.error)continue;out.push({id:m.id,w:m.w,h:m.h,src:await blobDataUrl(r.data),up:1})}catch(e){console.warn("Could not download image",m.id,e)}}return out}
+async function hydrateProject(p){p.events=p.events||[];for(var e of p.events)e.images=await hydrateList(e.images);p.noteImgs=await hydrateList(p.noteImgs);p.world=p.world||{f:{},art:[],sec:[]};p.world.imgs=await hydrateList(p.world.imgs);for(var sc of (p.sheets||[]))sc.imgs=await hydrateList(sc.imgs);return p}
+function readLegacyData(){try{var r=localStorage.getItem(K3);if(r){var x=JSON.parse(r);if(x&&Array.isArray(x.projects)&&x.projects.length)return x}}catch(e){}try{var r=localStorage.getItem(KEY)||localStorage.getItem(OLD);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.events)){var p=Object.assign(newProj(),d);return{projects:[p],current:p.id,deleted:{}}}}}catch(e){}return null}
+async function loadAccountData(){setCloud("☁ Loading your stories…");var q=await supabase.from("storyline_projects").select("id,data,updated_at").eq("user_id",authUser.id).order("updated_at",{ascending:false});if(q.error)throw q.error;
+ if(q.data&&q.data.length){var projects=[];for(var row of q.data){var p=row.data||{};p.id=row.id;p.u=Date.parse(row.updated_at)||p.u||Date.now();projects.push(await hydrateProject(p))}DB={projects:projects,current:projects[0].id,deleted:{}};localStorage.setItem("storyline-migrated-v1","1");localStorage.removeItem(K3);localStorage.removeItem(KEY);localStorage.removeItem(OLD);}
+ else {var migrated=localStorage.getItem("storyline-migrated-v1"),owner=localStorage.getItem("storyline-legacy-owner");var cached=null;try{var cr=localStorage.getItem(K3+"-"+authUser.id);if(cr)cached=JSON.parse(cr)}catch(e){}var canMigrate=(owner===authUser.id)||(!migrated&&!owner);var legacy=canMigrate?(cached&&Array.isArray(cached.projects)?cached:(!migrated?readLegacyData():null)):null;if(legacy&&legacy.projects&&legacy.projects.length){if(!owner)localStorage.setItem("storyline-legacy-owner",authUser.id);DB=legacy;DB.deleted=DB.deleted||{};DB.projects.forEach(function(p){imgLists(p).forEach(function(l){l.forEach(function(m){delete m.up})})});initSig();for(var p of DB.projects){p.u=Date.now();dirty[p.id]=1}}else{var blank=newProj();DB={projects:[blank],current:blank.id,deleted:{}}}}
+ if(!DB.projects.length){var np=newProj();DB.projects=[np];DB.current=np.id}if(!DB.projects.some(function(p){return p.id===DB.current}))DB.current=DB.projects[0].id;useProj(DB.current);initSig();render();persistNow();if(Object.keys(dirty).length)await cloudSync(true);if(!Object.keys(dirty).length){localStorage.setItem("storyline-migrated-v1","1");localStorage.removeItem(K3);localStorage.removeItem(KEY);localStorage.removeItem(OLD)}localStorage.setItem("storyline-cloud-initialized-"+authUser.id,"1");setCloud(Object.keys(dirty).length?"☁ Sync problem – tap to retry":"☁ Saved online");}
+async function cloudSync(quiet){if(!cl.on||!authUser)return;if(cl.busy){cl.again=true;return}cl.busy=true;setCloud("☁ Syncing…");try{
+ for(var p of DB.projects.slice()){if(dirty[p.id]){await pushProj(p);delete dirty[p.id];p.u=Date.now();lastSig[p.id]=sigOf(p)}}
+ var dels=Object.keys(DB.deleted||{});for(var id of dels){var d=await supabase.from("storyline_projects").delete().eq("user_id",authUser.id).eq("id",id);if(d.error)throw d.error;delete DB.deleted[id]}
+ var ref=refIds(),todo=pendImgDel;pendImgDel=[];for(var iid of todo){if(!ref[iid]){var rm=await supabase.storage.from(BUCKET).remove([imagePath(iid)]);if(rm.error)console.warn(rm.error)}}
+ persistNow();if(!Object.keys(dirty).length&&localStorage.getItem("storyline-legacy-owner")===authUser.id){localStorage.setItem("storyline-migrated-v1","1");localStorage.removeItem(K3);localStorage.removeItem(KEY);localStorage.removeItem(OLD)}setCloud("☁ Saved online");
+ }catch(e){setCloud("☁ Sync problem – tap to retry");console.error("Supabase sync error",e);if(e&&e.message)toast("Sync error: "+e.message)}finally{cl.busy=false;if(cl.again){cl.again=false;sched()}}}
+function authMessage(t,type){var el=$("auth-message");el.textContent=t||"";el.className="auth-message"+(type?" "+type:"")}
+function showAuth(mode){authMode=mode||"login";$("auth-title").textContent=authMode==="signup"?"Create your account":authMode==="reset"?"Reset your password":authMode==="update"?"Choose a new password":"Welcome back";$("auth-hint").textContent=authMode==="signup"?"Create an account to keep your stories private.":authMode==="reset"?"We’ll email you a password reset link.":authMode==="update"?"Choose a new password for your Storyline account.":"Sign in to access your private stories.";$("auth-password-wrap").hidden=authMode==="reset";$("auth-password").required=authMode!=="reset";$("auth-password").autocomplete=authMode==="signup"?"new-password":"current-password";$("auth-submit").textContent=authMode==="signup"?"Create account":authMode==="reset"?"Send reset link":authMode==="update"?"Update password":"Log in";$("auth-toggle").textContent=authMode==="signup"?"Already have an account? Log in":authMode==="update"?"Back to login":"Create an account";$("auth-forgot").hidden=authMode!=="login";authMessage("")}
+async function handleAuthSubmit(ev){ev.preventDefault();if(!supabase){authMessage("Supabase is not configured. Edit supabase-config.js first.","error");return}var email=$("auth-email").value.trim(),password=$("auth-password").value;var btn=$("auth-submit");btn.disabled=true;authMessage("Please wait…");try{var r;if(authMode==="signup"){r=await supabase.auth.signUp({email:email,password:password});if(r.error)throw r.error;authMessage("Account created. Check your email for a verification link, then log in.","ok");}
+ else if(authMode==="reset"){r=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split("#")[0]});if(r.error)throw r.error;authMessage("Password reset email sent. Check your inbox.","ok");}
+ else if(authMode==="update"){r=await supabase.auth.updateUser({password:password});if(r.error)throw r.error;await supabase.auth.signOut();showAuth("login");authMessage("Password updated. You can now log in with your new password.","ok");}
+ else {r=await supabase.auth.signInWithPassword({email:email,password:password});if(r.error)throw r.error;await activateAccount(r.data.user)}
+ }catch(e){authMessage(e.message||"Authentication failed.","error")}finally{btn.disabled=false}}
+async function activateAccount(user){if(authUser&&authUser.id===user.id&&cl.on)return;lastSig={};dirty={};pendImgDel=[];authUser=user;cl.on=true;$("auth-screen").hidden=true;document.body.classList.remove("auth-locked");$("account-email").textContent=user.email||"";$("signout").hidden=false;try{await loadAccountData();}catch(e){setCloud("☁ Connection problem");toast("Could not load your account data: "+(e.message||"error"));console.error(e)}}
+async function signOut(){if(!supabase)return;try{await cloudSync(true);await supabase.auth.signOut()}catch(e){console.error(e)}authUser=null;cl.on=false;lastSig={};dirty={};pendImgDel=[];DB={projects:[],current:"",deleted:{}};var p=newProj();DB.projects=[p];DB.current=p.id;useProj(p.id);render();$("account-email").textContent="";$("signout").hidden=true;$("auth-screen").hidden=false;document.body.classList.add("auth-locked");showAuth("login");setCloud("☁ Signed out")}
+async function cloudInit(){try{var cfg=window.STORYLINE_SUPABASE_CONFIG||{};if(!cfg.url||!cfg.anonKey||cfg.url.indexOf("YOUR_")>=0||cfg.anonKey.indexOf("YOUR_")>=0){authMessage("First connect Supabase: edit supabase-config.js with your Project URL and publishable key.","error");setCloud("☁ Setup required");return}var mod=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");supabase=mod.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});supabase.auth.onAuthStateChange(function(event,session){if(event==="PASSWORD_RECOVERY"){authUser=null;cl.on=false;document.body.classList.add("auth-locked");$("auth-screen").hidden=false;showAuth("update");return}if(session&&session.user&&!authUser){setTimeout(function(){activateAccount(session.user)},0)}else if(!session&&authUser){authUser=null;cl.on=false;lastSig={};dirty={};pendImgDel=[];DB={projects:[],current:"",deleted:{}};var empty=newProj();DB.projects=[empty];DB.current=empty.id;useProj(empty.id);render();document.body.classList.add("auth-locked");$("auth-screen").hidden=false;$("signout").hidden=true;$("account-email").textContent="";showAuth("login")}});var ss=await supabase.auth.getSession();if(ss.error)throw ss.error;if(ss.data.session){await activateAccount(ss.data.session.user)}else{showAuth("login");setCloud("☁ Please log in")}}catch(e){authMessage("Could not connect to Supabase: "+(e.message||"check your configuration and internet connection"),"error");setCloud("☁ Offline / setup issue");console.error(e)}}
+$("auth-form").addEventListener("submit",handleAuthSubmit);$("auth-toggle").onclick=function(){showAuth(authMode==="signup"||authMode==="update"?"login":"signup")};$("auth-forgot").onclick=function(){showAuth("reset")};$("signout").onclick=signOut;$("cloud").onclick=function(){if(cl.on)cloudSync(false)};
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&cl.on&&authUser)cloudSync(true)});
+
 /* ---------- projects ---------- */
 function renderProj(){$("projpop").innerHTML=DB.projects.map(function(p){return '<div class="proj'+(p.id===DB.current?' cur':'')+'"><button class="pj" data-a="open" data-id="'+p.id+'"><span>'+esc(p.title||"Untitled")+'</span><small>'+p.events.length+' events</small></button></div>'}).join("")+'<hr><button data-a="new">＋ New project</button><button data-a="dup">⧉ Duplicate current</button><button data-a="del">🗑 Delete current</button>'}
 $("projb").onclick=function(e){e.stopPropagation();$("pop").classList.remove("on");renderProj();$("projpop").classList.toggle("on")};
