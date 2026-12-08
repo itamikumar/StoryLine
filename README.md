@@ -28,7 +28,7 @@ The existing Storyline timeline planner is available as a web app and can be bui
 
    Only the public publishable/anon key belongs in this browser app. **Never put a `service_role` key or secret key in GitHub or in the app.**
 
-5. In Supabase **Authentication → URL Configuration**, set the Site URL to your eventual website URL and add it to Redirect URLs. For GitHub Pages this is normally `https://OWNER.github.io/REPOSITORY/`.
+5. In Supabase **Authentication → URL Configuration**, set the Site URL to your eventual website URL and add it to Redirect URLs. For GitHub Pages this is normally `https://OWNER.github.io/REPOSITORY/`. Also add `https://localhost/**` to Redirect URLs for password-reset links opened inside the Capacitor Android app.
 6. In **Authentication → Providers → Email**, keep Email enabled. Email confirmation is recommended. Configure SMTP for reliable verification and password-reset delivery; Supabase's default email service has testing limits.
 
 ## 2. Get the website online
