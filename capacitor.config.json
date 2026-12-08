@@ -1,0 +1,6 @@
+{
+  "appId": "com.itamikumar.storyline",
+  "appName": "Storyline",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
