@@ -4,6 +4,6 @@
   NEVER put a Supabase service_role / secret key in this file.
 */
 window.STORYLINE_SUPABASE_CONFIG = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
+  url: "https://auhpuyhdlvjjyfkcabfs.supabase.co",
   anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
 };
