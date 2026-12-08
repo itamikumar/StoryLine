@@ -386,6 +386,48 @@ body.auth-locked> :not(#auth-screen){display:none!important}
   #drawer .seg button { transition: none !important; }
 }
 
+
+/* ===== FIX: make app navigation visible by default on phone/tablet ===== */
+@media (max-width: 1024px) {
+  /* The World / Characters / Ideas navigation is the app's section menu.
+     Keep it open on touch-sized screens instead of requiring the drawer toggle. */
+  #drawer { display:block !important; position:relative !important; top:auto !important;
+    max-height:none !important; overflow:visible !important; min-width:0 !important;
+    order:0 !important; margin:0 0 12px !important; box-shadow:none !important; }
+  #drawer .dh { display:none !important; }
+  #drawer .notesbox { display:flex; flex-direction:column; gap:12px; }
+  #drawer .seg { display:flex; gap:8px; margin:0; padding:5px;
+    border:1px solid var(--border); border-radius:16px;
+    background:color-mix(in srgb,var(--surface) 90%,var(--fill)); }
+  #drawer .seg button { flex:1 1 0; min-width:0; min-height:44px;
+    border-radius:12px; font-weight:600; }
+  #drawer .seg button.on { color:var(--accent); background:var(--surface);
+    box-shadow:0 2px 10px rgba(0,0,0,.10), inset 0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent); }
+  #drawer .pane { min-width:0; }
+  #drawer .pane[hidden] { display:none !important; }
+  #notesb { display:none !important; }
+  #drclose { display:none !important; }
+}
+@media (max-width: 600px) {
+  #drawer .notesbox { display:grid !important;
+    grid-template-columns:76px minmax(0,1fr) !important;
+    align-items:start; gap:10px; padding:10px !important; }
+  #drawer .seg { flex-direction:column !important; position:sticky; top:8px;
+    gap:6px; padding:5px; }
+  #drawer .seg button { min-height:58px; padding:7px 3px; font-size:11px;
+    line-height:1.15; white-space:normal; overflow-wrap:anywhere; }
+  #drawer .pane .fg { grid-template-columns:minmax(0,1fr) !important; }
+  #drawer .pane input, #drawer .pane textarea { max-width:100%; min-width:0; }
+  .layout { gap:10px !important; padding:8px 10px 20px !important; }
+  .board { min-width:0; }
+  .scroll { overflow-x:auto; }
+}
+@media (min-width:601px) and (max-width:1024px) {
+  #drawer .notesbox { padding:12px 14px !important; }
+  #drawer .seg { flex-direction:row !important; width:100%; }
+  #drawer .pane .fg { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
 </style>
 </head>
 <body class="auth-locked">
