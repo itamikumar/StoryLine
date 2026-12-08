@@ -30,7 +30,14 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Check Storyline JavaScript syntax
+        run: |
+          node -e "const fs=require('node:fs');const h=fs.readFileSync('www/index.html','utf8');const m=[...h.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];fs.writeFileSync('/tmp/storyline-inline.js',m.map(x=>x[1]).join('\\n'));"
+          node --check /tmp/storyline-inline.js
 
       - name: Generate Android project
         run: npx cap add android
