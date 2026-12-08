@@ -5,5 +5,5 @@
 */
 window.STORYLINE_SUPABASE_CONFIG = {
   url: "https://auhpuyhdlvjjyfkcabfs.supabase.co",
-  anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  anonKey: "sb_publishable_-m9fViDauKc2BLq3Jz3phA_oNhvceQ_"
 };
